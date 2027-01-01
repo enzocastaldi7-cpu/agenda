@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b2a52">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Agenda Estetica</title>
+<!-- Agenda Estetica - versione 1.2 - compatibile Chrome 95 / Android 5 (solo JavaScript ES5, nessuna libreria) -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.35 sans-serif;background:#f6f3f7;color:#2b1e29}
+[hidden]{display:none!important}
+header{background:#5b2a52;color:#fff;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:8px 12px;position:-webkit-sticky;position:sticky;top:0;z-index:5}
+header h1{font:bold 20px Georgia,serif;margin:0 auto 0 0}
+header h1 small{font:12px sans-serif;color:#d9bfd4;margin-left:8px}
+nav button{background:none;border:0;color:#e9d6e5;font-size:17px;padding:10px 14px;border-radius:8px;margin-left:4px}
+nav button.on{background:#fff;color:#5b2a52;font-weight:bold}
+main{padding:12px;max-width:1000px;margin:0 auto}
+button,input,select,textarea{font:inherit}
+button{border:1px solid #cdb7c8;background:#fff;color:#5b2a52;padding:10px 16px;border-radius:8px}
+.pri{background:#c2557f;border-color:#c2557f;color:#fff}
+.dg{color:#b3261e;border-color:#b3261e}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cdb7c8;border-radius:8px;background:#fff}
+label{display:block;margin:10px 0 0;font-size:15px;color:#6b566a}
+.ck{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-size:18px}
+.ck input{width:24px;height:24px;margin:0 8px 0 0}
+.bar{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin:0 0 6px}
+.bar>*{margin:0 8px 8px 0}
+.bar input{width:auto}.bar b{text-transform:capitalize;-webkit-flex:1;flex:1;min-width:160px}
+.grid{position:relative;background:#fff;border:1px solid #e1d3de;border-radius:10px}
+.sl{position:absolute;left:0;right:0;border-top:1px solid #eee3ec}
+.sl span{position:absolute;left:8px;top:2px;font-size:13px;color:#8d768b}
+.ap{position:absolute;left:64px;right:8px;background:#f3d3e1;border-left:6px solid #c2557f;border-radius:8px;padding:4px 8px;overflow:hidden;font-size:15px;z-index:2}
+.ap.dn{background:#d9e8df;border-color:#6f8f7e}
+.row{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;background:#fff;border:1px solid #e1d3de;border-radius:10px;padding:12px;margin:8px 0}
+.row>div+div{margin-left:10px;text-align:right}
+.row small{color:#8d768b;display:block}
+.warn{background:#fff3cd;border:1px solid #e6cf7a;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:15px}
+.ok{background:#e3f1e8;border:1px solid #9cc5ab;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:15px}
+.r{display:-webkit-flex;display:flex}.r label{-webkit-flex:1;flex:1}.r label+label{margin-left:10px}
+.bt{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:12px}
+.bt>*{margin:0 8px 8px 0}
+#ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(30,10,28,.55);z-index:10;overflow:auto;padding:12px}
+#md{background:#fff;border-radius:12px;max-width:520px;margin:0 auto;padding:16px}
+.wk{position:relative;background:#fff;border:1px solid #e1d3de;border-radius:10px;margin-top:4px}
+.wkt{position:absolute;left:0;top:0;bottom:0;width:44px}
+.wkt span{position:absolute;left:4px;font-size:12px;color:#8d768b}
+.wkin{position:absolute;left:44px;right:0;top:0;bottom:0}
+.wc{position:absolute;top:0;bottom:0;border-left:1px solid #eee3ec}
+.wc.td{background:#fbf3f8}
+.wh{position:absolute;top:0;left:0;right:0;height:28px;text-align:center;font-size:14px;font-weight:bold;color:#5b2a52;line-height:28px;border-bottom:1px solid #e1d3de;background:#f6eef4}
+.wa{position:absolute;left:2px;right:2px;background:#f3d3e1;border-left:4px solid #c2557f;border-radius:4px;padding:1px 3px;overflow:hidden;font-size:12px;line-height:1.2;z-index:2}
+.wa.dn{background:#d9e8df;border-color:#6f8f7e}
+.seg button{border-radius:0;margin:0 -1px 0 0}.seg .on{background:#5b2a52;color:#fff}
+h3{margin:14px 0 4px;font:bold 22px Georgia,serif;color:#5b2a52}
+#md h3{margin-top:0}
+</style></head><body>
+<header><h1 id="ttl">Agenda</h1><nav id="nav"></nav></header>
+<main id="main"></main>
+<div id="ov" hidden><div id="md"></div></div>
+<script>
+var VER='1.2',K='agendaEstetica_v1',KS=K+'_snap',KC=K+'_corrotto',db,view='agenda',cur={},offl='controllo…';
+function p(n){return(n<10?'0':'')+n}
+function fmt(d){return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+var day=fmt(new Date());
+function tm(m){return p(Math.floor(m/60))+':'+p(m%60)}
+function mn(s){var a=String(s).split(':');return(+a[0]||0)*60+(+a[1]||0)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(i){return document.getElementById(i)}
+function byId(a,i){for(var k=0;k<a.length;k++)if(a[k].id===i)return a[k]}
+function pkOf(cid){return db.packages.filter(function(k){return k.clientId===cid})}
+function pkLeft(k){return Math.max(0,k.total-k.used)}
+function cname(i){var c=byId(db.clients,i);return c?c.name:'(cliente eliminato)'}
+function sname(i){var s=byId(db.services,i);return s?s.name:'(trattamento eliminato)'}
+function norm(d){d.packages=d.packages||[];d.settings.mode=d.settings.mode||'day';return d}
+function valid(d){return d&&d.settings&&d.clients&&d.clients.length!==undefined&&d.services&&d.services.length!==undefined&&d.appts&&d.appts.length!==undefined}
+function seed(){var t=fmt(new Date());return{settings:{name:'Centro Estetico',open:'09:00',close:'19:00',step:30,lastBackup:''},
+clients:[{id:'c1',name:'Maria Rossi',phone:'333 1234567',notes:'Pelle sensibile'},{id:'c2',name:'Giulia Bianchi',phone:'347 7654321',notes:''},{id:'c3',name:'Laura Verdi',phone:'320 1112233',notes:'Allergica al nichel'}],
+services:[{id:'s1',name:'Pulizia viso',dur:60,price:45},{id:'s2',name:'Manicure',dur:45,price:20},{id:'s3',name:'Pedicure',dur:60,price:30},{id:'s4',name:'Ceretta gambe',dur:40,price:25},{id:'s5',name:'Massaggio rilassante',dur:50,price:50},{id:'s6',name:'Trattamento corpo',dur:60,price:55}],
+packages:[{id:'p1',clientId:'c1',name:'10 sedute massaggio',total:10,used:3}],
+appts:[{id:'a1',date:t,start:600,dur:60,clientId:'c1',serviceId:'s1',notes:'',done:false},{id:'a2',date:t,start:900,dur:45,clientId:'c2',serviceId:'s2',notes:'Smalto semipermanente',done:false}]}}
+function load(){var raw=null;try{raw=localStorage.getItem(K)}catch(x){}
+if(raw){try{var d=JSON.parse(raw);if(valid(d)){db=norm(d);return}}catch(x){}
+try{localStorage.setItem(KC,raw)}catch(x){}
+alert('I dati salvati risultano danneggiati. Ne ho conservato una copia. In Impostazioni puoi ripristinare una copia automatica.')}
+db=norm(seed());if(!raw)save()}
+function save(){try{localStorage.setItem(K,JSON.stringify(db));return true}catch(x){alert('Impossibile salvare: memoria piena o non disponibile. Esporta subito un backup.');return false}}
+function snap(){try{var t=fmt(new Date()),L=JSON.parse(localStorage.getItem(KS)||'[]');if(L.length&&L[0].d===t)return;
+L.unshift({d:t,data:db});L=L.slice(0,3);localStorage.setItem(KS,JSON.stringify(L))}catch(x){}}
+function snaps(){try{return JSON.parse(localStorage.getItem(KS)||'[]')}catch(x){return[]}}
+function render(){var t=[['agenda','Agenda'],['clients','Clienti'],['services','Trattamenti'],['settings','Impostazioni']];
+$('ttl').innerHTML=e(db.settings.name)+'<small>v'+VER+'</small>';
+$('nav').innerHTML=t.map(function(x){return'<button data-a="v" data-i="'+x[0]+'" class="'+(view===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
+$('main').innerHTML=({agenda:vAgenda,clients:vClients,services:vServices,settings:vSettings})[view]();if(view==='clients')fillCl()}
+function ahead(title){var lb=db.settings.lastBackup,m=db.settings.mode,h='';
+if(!lb||(Date.now()-new Date(lb).getTime())>7*864e5)h+='<div class="warn">Backup non fatto da più di 7 giorni: vai in Impostazioni › Esporta backup.</div>';
+return h+'<div class="bar"><button data-a="prev">◀</button><button data-a="today">Oggi</button><button data-a="next">▶</button><input type="date" id="dp" value="'+day+'"><b>'+title+'</b><span class="seg"><button data-a="mode" data-i="day" class="'+(m==='day'?'on':'')+'">Giorno</button><button data-a="mode" data-i="week" class="'+(m==='week'?'on':'')+'">Settimana</button></span><button class="pri" data-a="newap">+ Appuntamento</button></div>'}
+function vAgenda(){if(db.settings.mode==='week')return vWeek();
+var s=db.settings,o=mn(s.open),c=mn(s.close),st=+s.step,d=new Date(day+'T12:00:00'),
+h=ahead(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'<div class="grid" style="height:'+(c-o)*1.5+'px">';
+for(var t=o;t<c;t+=st)h+='<div class="sl" data-a="slot" data-i="'+t+'" style="top:'+(t-o)*1.5+'px;height:'+st*1.5+'px"><span>'+tm(t)+'</span></div>';
+db.appts.filter(function(a){return a.date===day}).forEach(function(a){h+='<div class="ap'+(a.done?' dn':'')+'" data-a="ap" data-i="'+a.id+'" style="top:'+(a.start-o)*1.5+'px;height:'+a.dur*1.5+'px"><b>'+tm(a.start)+' '+e(cname(a.clientId))+'</b><br>'+e(sname(a.serviceId))+'</div>'});
+return h+'</div>'}
+function monday(){var d=new Date(day+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
+function vWeek(){var s=db.settings,o=mn(s.open),c=mn(s.close),st=+s.step,m=monday(),e7=new Date(m.getTime()+6*864e5),
+N=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'],td=fmt(new Date()),
+h=ahead(m.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' - '+e7.toLocaleDateString('it-IT',{day:'numeric',month:'long'}))+'<div class="wk" style="height:'+(28+c-o)+'px"><div class="wkt">';
+for(var t=o;t<c;t+=st)h+='<span style="top:'+(28+t-o)+'px">'+tm(t)+'</span>';
+h+='</div><div class="wkin">';
+for(var i=0;i<7;i++){var d=new Date(m.getTime());d.setDate(d.getDate()+i);var ds=fmt(d);
+h+='<div class="wc'+(ds===td?' td':'')+'" style="left:'+(i*100/7)+'%;width:'+(100/7)+'%"><div class="wh" data-a="gday" data-i="'+ds+'">'+N[i]+' '+d.getDate()+'</div>';
+for(var t2=o;t2<c;t2+=st)h+='<div class="sl" data-a="wslot" data-i="'+ds+'|'+t2+'" style="top:'+(28+t2-o)+'px;height:'+st+'px"></div>';
+db.appts.filter(function(a){return a.date===ds}).forEach(function(a){h+='<div class="wa'+(a.done?' dn':'')+'" data-a="ap" data-i="'+a.id+'" style="top:'+(28+a.start-o)+'px;height:'+a.dur+'px"><b>'+tm(a.start)+'</b> '+e(cname(a.clientId))+'</div>'});
+h+='</div>'}
+return h+'</div>'}
+function vClients(){return'<div class="bar"><input id="q" placeholder="Cerca cliente" style="flex:1"><button class="pri" data-a="newcl">+ Cliente</button></div><div id="cl"></div>'}
+function fillCl(){var q=($('q').value||'').toLowerCase();$('cl').innerHTML=db.clients.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).filter(function(c){return(c.name+c.phone).toLowerCase().indexOf(q)>-1}).map(function(c){return'<div class="row" data-a="cl" data-i="'+c.id+'"><div><b>'+e(c.name)+'</b><small>'+e(c.notes)+'</small>'+pkOf(c.id).map(function(k){return'<small>Pacchetto '+e(k.name)+': restano '+pkLeft(k)+' su '+k.total+'</small>'}).join('')+'</div><div>'+e(c.phone)+'</div></div>'}).join('')||'<p>Nessun cliente. Premi “+ Cliente” per aggiungerne uno.</p>'}
+function vServices(){return'<div class="bar"><b>Trattamenti</b><button class="pri" data-a="newsv">+ Trattamento</button></div>'+db.services.map(function(s){return'<div class="row" data-a="sv" data-i="'+s.id+'"><div><b>'+e(s.name)+'</b><small>'+s.dur+' min</small></div><div>€ '+s.price+'</div></div>'}).join('')}
+function vSettings(){var s=db.settings,sn=snaps();return'<label>Nome del centro<input id="s_name" value="'+e(s.name)+'"></label><div class="r"><label>Apertura<input id="s_open" type="time" value="'+s.open+'"></label><label>Chiusura<input id="s_close" type="time" value="'+s.close+'"></label></div><label>Passo dell’agenda (minuti)<select id="s_step">'+[15,30,60].map(function(n){return'<option'+(+s.step===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label><h3>Backup</h3><p>Ultimo backup esportato: '+(s.lastBackup?new Date(s.lastBackup).toLocaleString('it-IT'):'mai')+'<br>Clienti: '+db.clients.length+' · Appuntamenti: '+db.appts.length+' · Pacchetti: '+db.packages.length+'</p><div class="bt"><button class="pri" data-a="export">Esporta backup</button><button data-a="impb">Importa backup</button></div><input type="file" id="imp" hidden>'
++'<h3>Copie automatiche</h3><p>Una copia al giorno, conservate le ultime 3, nella memoria del tablet. Non sostituiscono il backup esportato.</p>'+(sn.length?sn.map(function(x,i){return'<div class="row"><div>'+x.d.split('-').reverse().join('/')+'<small>'+x.data.clients.length+' clienti, '+x.data.appts.length+' appuntamenti</small></div><div><button data-a="rsnap" data-i="'+i+'">Ripristina</button></div></div>'}).join(''):'<p>Nessuna copia ancora.</p>')
++'<h3>Uso senza internet</h3><div class="'+(offl==='pronto'?'ok':'warn')+'">'+(offl==='pronto'?'Pronta: l’agenda si apre anche senza internet.':offl==='controllo…'?'Controllo in corso…':'Non ancora pronta per l’uso offline. Apri l’agenda una volta con internet attivo, dall’indirizzo https.')+'</div><div class="bt"><button class="dg" data-a="reset">Ripristina dati di esempio</button></div><p style="font-size:14px;color:#8d768b">Versione '+VER+'</p>'}
+function modal(h){$('md').innerHTML=h;$('ov').hidden=false}
+function close(){$('ov').hidden=true}
+function opts(l,sel){return l.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+e(x.name)+'</option>'}).join('')}
+function btns(id,wa){return'<div class="bt"><button class="pri" data-a="save">Salva</button><button data-a="cancel">Annulla</button>'+(id?'<button class="dg" data-a="del">Elimina</button>':'')+(wa&&id?'<button data-a="wa">WhatsApp</button>':'')+'</div>'}
+function fApp(id,t,dt){var s0=db.services[0],c0=db.clients[0],a=id?byId(db.appts,id):{date:dt||day,start:t==null?mn(db.settings.open):t,dur:s0?s0.dur:30,clientId:c0?c0.id:'new',serviceId:s0?s0.id:'',notes:'',done:false,pkgId:''};
+cur={k:'ap',id:id,date:a.date};
+modal('<h3>'+(id?'Modifica':'Nuovo')+' appuntamento</h3><label>Cliente<select id="f_c">'+opts(db.clients,a.clientId)+'<option value="new">+ Nuovo cliente…</option></select></label><div id="nc" hidden><input id="f_n" placeholder="Nome e cognome"><input id="f_t" type="tel" placeholder="Telefono" style="margin-top:6px"></div><label>Trattamento<select id="f_s">'+opts(db.services,a.serviceId)+'</select></label><div class="r"><label>Inizio<input id="f_o" type="time" value="'+tm(a.start)+'"></label><label>Durata (min)<input id="f_d" type="number" min="5" step="5" value="'+a.dur+'"></label></div><label id="pkl" hidden>Pacchetto da scalare<select id="f_k"></select></label><label>Note<textarea id="f_x">'+e(a.notes)+'</textarea></label><label class="ck"><input id="f_f" type="checkbox"'+(a.done?' checked':'')+'> Completato</label>'+btns(id,true));
+if(!db.clients.length){$('f_c').value='new';$('nc').hidden=false}
+fillPk(a.clientId,a.pkgId)}
+function fillPk(cid,sel){var l=pkOf(cid).filter(function(k){return pkLeft(k)>0||k.id===sel});$('pkl').hidden=!l.length;
+$('f_k').innerHTML='<option value="">Nessuno</option>'+l.map(function(k){return'<option value="'+k.id+'"'+(k.id===sel?' selected':'')+'>'+e(k.name)+' (restano '+pkLeft(k)+')</option>'}).join('')}
+function fCl(id){var c=id?byId(db.clients,id):{name:'',phone:'',notes:''};cur={k:'cl',id:id};
+var hs=id?db.appts.filter(function(a){return a.clientId===id}).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,8).map(function(a){return'<li>'+a.date.split('-').reverse().join('/')+' – '+e(sname(a.serviceId))+'</li>'}).join(''):'';
+modal('<h3>'+(id?'Modifica':'Nuovo')+' cliente</h3><label>Nome e cognome<input id="f_n" value="'+e(c.name)+'"></label><label>Telefono<input id="f_t" type="tel" value="'+e(c.phone)+'"></label><label>Note e allergie<textarea id="f_x">'+e(c.notes)+'</textarea></label>'+(hs?'<label>Ultimi trattamenti</label><ul>'+hs+'</ul>':'')+btns(id)+(id?'<div class="bt"><button data-a="pk" data-i="'+id+'">Pacchetti di sedute</button></div>':''))}
+function fPk(cid){cur={k:'pk',cid:cid};var l=pkOf(cid);
+modal('<h3>Pacchetti di '+e(cname(cid))+'</h3>'+(l.length?l.map(function(k){return'<div class="row"><div><b>'+e(k.name)+'</b><small>Usate '+k.used+' su '+k.total+' · restano '+pkLeft(k)+'</small></div><div><button data-a="pkdec" data-i="'+k.id+'">−1</button> <button class="pri" data-a="pkinc" data-i="'+k.id+'">+1</button> <button class="dg" data-a="pkdel" data-i="'+k.id+'">Elimina</button></div></div>'}).join(''):'<p>Nessun pacchetto.</p>')+'<label>Nuovo pacchetto<input id="k_n" placeholder="Es. 10 sedute massaggio"></label><label>Numero di sedute<input id="k_t" type="number" min="1" value="10"></label><div class="bt"><button class="pri" data-a="pkadd">Aggiungi pacchetto</button><button data-a="pkback">Torna al cliente</button></div>')}
+function fSv(id){var s=id?byId(db.services,id):{name:'',dur:30,price:0};cur={k:'sv',id:id};
+modal('<h3>'+(id?'Modifica':'Nuovo')+' trattamento</h3><label>Nome<input id="f_n" value="'+e(s.name)+'"></label><div class="r"><label>Durata (min)<input id="f_d" type="number" min="5" step="5" value="'+s.dur+'"></label><label>Prezzo (€)<input id="f_p" type="number" min="0" step="0.5" value="'+s.price+'"></label></div>'+btns(id))}
+function saveF(){var k=cur.k,id=cur.id,o;
+if(k==='ap'){var st=mn($('f_o').value||'0:0'),du=+$('f_d').value,cid=$('f_c').value,date=cur.date;
+if(!du||du<5)return alert('Inserisci la durata');
+if(cid==='new'&&!$('f_n').value.trim())return alert('Inserisci il nome del cliente');
+if(!db.services.length)return alert('Aggiungi prima un trattamento');
+if(db.appts.some(function(x){return x.date===date&&x.id!==id&&x.start<st+du&&st<x.start+x.dur})&&!confirm('C’è già un appuntamento in questo orario. Salvare comunque?'))return;
+if(cid==='new'){cid=uid();db.clients.push({id:cid,name:$('f_n').value.trim(),phone:$('f_t').value.trim(),notes:''})}
+o=id?byId(db.appts,id):{id:uid(),date:date};if(!id)db.appts.push(o);
+if(o.counted){var ok=byId(db.packages,o.pkgId);if(ok&&ok.used>0)ok.used--;o.counted=false}
+o.start=st;o.dur=du;o.clientId=cid;o.serviceId=$('f_s').value;o.notes=$('f_x').value;o.done=$('f_f').checked;o.pkgId=$('pkl').hidden?'':$('f_k').value;
+var nk=byId(db.packages,o.pkgId);if(o.done&&nk){nk.used++;o.counted=true}}
+if(k==='cl'){if(!$('f_n').value.trim())return alert('Inserisci il nome');o=id?byId(db.clients,id):{id:uid()};if(!id)db.clients.push(o);o.name=$('f_n').value.trim();o.phone=$('f_t').value.trim();o.notes=$('f_x').value}
+if(k==='sv'){if(!$('f_n').value.trim())return alert('Inserisci il nome');o=id?byId(db.services,id):{id:uid()};if(!id)db.services.push(o);o.name=$('f_n').value.trim();o.dur=+$('f_d').value||30;o.price=+$('f_p').value||0}
+save();close();render()}
+function delF(){var k=cur.k,id=cur.id,L=k==='ap'?'appts':k==='cl'?'clients':'services';
+if(!confirm(k==='cl'?'Eliminare il cliente e tutti i suoi appuntamenti?':'Eliminare?'))return;
+db[L]=db[L].filter(function(x){return x.id!==id});if(k==='cl'){db.appts=db.appts.filter(function(a){return a.clientId!==id});db.packages=db.packages.filter(function(x){return x.clientId!==id})}save();close();render()}
+function wa(){var a=byId(db.appts,cur.id),c=byId(db.clients,a.clientId),n=c?c.phone.replace(/\D/g,''):'';
+if(!n)return alert('Il cliente non ha un numero di telefono.');if(n.indexOf('00')===0)n=n.slice(2);else if(n.charAt(0)==='3')n='39'+n;
+var d=new Date(a.date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+window.open('https://wa.me/'+n+'?text='+encodeURIComponent('Buongiorno '+c.name+', le ricordiamo il suo appuntamento di '+d+' alle '+tm(a.start)+' ('+sname(a.serviceId)+'). A presto! '+db.settings.name),'_blank')}
+function exp(){var b=new Blob([JSON.stringify(db)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='agenda-backup-'+fmt(new Date())+'.json';document.body.appendChild(a);a.click();
+setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000);db.settings.lastBackup=new Date().toISOString();save();render()}
+function shift(n){if(db.settings.mode==='week')n*=7;var d=new Date(day+'T12:00:00');d.setDate(d.getDate()+n);day=fmt(d);render()}
+document.addEventListener('click',function(ev){var t=ev.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-a')))t=t.parentNode;if(!t||t===document)return;var a=t.getAttribute('data-a'),i=t.getAttribute('data-i');
+if(a==='v'){view=i;render()}else if(a==='prev')shift(-1);else if(a==='next')shift(1);else if(a==='today'){day=fmt(new Date());render()}
+else if(a==='slot')fApp(null,+i);else if(a==='newap')fApp(null);else if(a==='ap')fApp(i);
+else if(a==='cl')fCl(i);else if(a==='newcl')fCl(null);else if(a==='sv')fSv(i);else if(a==='newsv')fSv(null);
+else if(a==='save')saveF();else if(a==='cancel')close();else if(a==='del')delF();else if(a==='wa')wa();
+else if(a==='mode'){db.settings.mode=i;save();render()}
+else if(a==='gday'){day=i;db.settings.mode='day';save();render()}
+else if(a==='wslot'){var q=i.split('|');day=q[0];fApp(null,+q[1],q[0])}
+else if(a==='pk'){var cl=byId(db.clients,i);if(cl&&$('f_n').value.trim()){cl.name=$('f_n').value.trim();cl.phone=$('f_t').value.trim();cl.notes=$('f_x').value;save()}fPk(i)}
+else if(a==='pkback'){fCl(cur.cid);render()}
+else if(a==='pkadd'){var nm=$('k_n').value.trim(),tt=+$('k_t').value;if(!nm||!tt)return alert('Inserisci nome e numero di sedute');db.packages.push({id:uid(),clientId:cur.cid,name:nm,total:tt,used:0});save();fPk(cur.cid)}
+else if(a==='pkinc'||a==='pkdec'){var k=byId(db.packages,i);if(k){k.used=Math.min(k.total,Math.max(0,k.used+(a==='pkinc'?1:-1)));save();fPk(cur.cid)}}
+else if(a==='pkdel'){if(confirm('Eliminare il pacchetto?')){db.packages=db.packages.filter(function(x){return x.id!==i});save();fPk(cur.cid)}}
+else if(a==='export')exp();else if(a==='impb')$('imp').click();
+else if(a==='rsnap'){var x=snaps()[+i];if(x&&confirm('Sostituire i dati attuali con la copia del '+x.d.split('-').reverse().join('/')+'?')){db=norm(x.data);save();render()}}
+else if(a==='reset'){if(confirm('Cancellare TUTTI i dati e tornare agli esempi?')){db=norm(seed());save();render()}}});
+document.addEventListener('input',function(ev){if(ev.target.id==='q')fillCl()});
+document.addEventListener('change',function(ev){var t=ev.target,id=t.id;
+if(id==='dp'&&t.value){day=t.value;render()}
+else if(id==='f_c'){$('nc').hidden=t.value!=='new';fillPk(t.value,'')}
+else if(id==='f_s'){var s=byId(db.services,t.value);if(s)$('f_d').value=s.dur}
+else if(id.indexOf('s_')===0){var k=id.slice(2);db.settings[k]=t.value;if(mn(db.settings.close)<=mn(db.settings.open)){alert('La chiusura deve essere dopo l’apertura');db.settings.open='09:00';db.settings.close='19:00'}save();render()}
+else if(id==='imp'&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!valid(d))throw 0;if(confirm('Sostituire i dati attuali con il backup?')){db=norm(d);save();render()}}catch(x){alert('File di backup non valido.')}};r.readAsText(t.files[0]);t.value=''}});
+function chkOff(){if(!('caches' in window)||!('serviceWorker' in navigator)){offl='no';return}
+caches.match('index.html').then(function(r){offl=r?'pronto':'no';if(view==='settings')render()},function(){offl='no'})}
+load();snap();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(x){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(){setTimeout(chkOff,1500)},function(){offl='no'});else offl='no';
+</script></body></html>
