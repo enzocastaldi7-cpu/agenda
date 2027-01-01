@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Agenda Estetica</title>
-<!-- Agenda Estetica - versione 1.2 - compatibile Chrome 95 / Android 5 (solo JavaScript ES5, nessuna libreria) -->
+<!-- Agenda Estetica - versione 1.3 - compatibile Chrome 95 / Android 5 (solo JavaScript ES5, nessuna libreria) -->
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.35 sans-serif;background:#f6f3f7;color:#2b1e29}
@@ -59,7 +59,7 @@ h3{margin:14px 0 4px;font:bold 22px Georgia,serif;color:#5b2a52}
 <main id="main"></main>
 <div id="ov" hidden><div id="md"></div></div>
 <script>
-var VER='1.2',K='agendaEstetica_v1',KS=K+'_snap',KC=K+'_corrotto',db,view='agenda',cur={},offl='controllo…';
+var VER='1.3',K='agendaEstetica_v1',KS=K+'_snap',KC=K+'_corrotto',db,view='agenda',cur={},offl='controllo…',offMsg='',offT=null;
 function p(n){return(n<10?'0':'')+n}
 function fmt(d){return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 var day=fmt(new Date());
@@ -119,7 +119,7 @@ function fillCl(){var q=($('q').value||'').toLowerCase();$('cl').innerHTML=db.cl
 function vServices(){return'<div class="bar"><b>Trattamenti</b><button class="pri" data-a="newsv">+ Trattamento</button></div>'+db.services.map(function(s){return'<div class="row" data-a="sv" data-i="'+s.id+'"><div><b>'+e(s.name)+'</b><small>'+s.dur+' min</small></div><div>€ '+s.price+'</div></div>'}).join('')}
 function vSettings(){var s=db.settings,sn=snaps();return'<label>Nome del centro<input id="s_name" value="'+e(s.name)+'"></label><div class="r"><label>Apertura<input id="s_open" type="time" value="'+s.open+'"></label><label>Chiusura<input id="s_close" type="time" value="'+s.close+'"></label></div><label>Passo dell’agenda (minuti)<select id="s_step">'+[15,30,60].map(function(n){return'<option'+(+s.step===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label><h3>Backup</h3><p>Ultimo backup esportato: '+(s.lastBackup?new Date(s.lastBackup).toLocaleString('it-IT'):'mai')+'<br>Clienti: '+db.clients.length+' · Appuntamenti: '+db.appts.length+' · Pacchetti: '+db.packages.length+'</p><div class="bt"><button class="pri" data-a="export">Esporta backup</button><button data-a="impb">Importa backup</button></div><input type="file" id="imp" hidden>'
 +'<h3>Copie automatiche</h3><p>Una copia al giorno, conservate le ultime 3, nella memoria del tablet. Non sostituiscono il backup esportato.</p>'+(sn.length?sn.map(function(x,i){return'<div class="row"><div>'+x.d.split('-').reverse().join('/')+'<small>'+x.data.clients.length+' clienti, '+x.data.appts.length+' appuntamenti</small></div><div><button data-a="rsnap" data-i="'+i+'">Ripristina</button></div></div>'}).join(''):'<p>Nessuna copia ancora.</p>')
-+'<h3>Uso senza internet</h3><div class="'+(offl==='pronto'?'ok':'warn')+'">'+(offl==='pronto'?'Pronta: l’agenda si apre anche senza internet.':offl==='controllo…'?'Controllo in corso…':'Non ancora pronta per l’uso offline. Apri l’agenda una volta con internet attivo, dall’indirizzo https.')+'</div><div class="bt"><button class="dg" data-a="reset">Ripristina dati di esempio</button></div><p style="font-size:14px;color:#8d768b">Versione '+VER+'</p>'}
++'<h3>Uso senza internet</h3><div class="'+(offl==='pronto'?'ok':'warn')+'">'+(offl==='pronto'?'Pronta: l’agenda si apre anche senza internet.':offl==='no'?e(offMsg||'Non ancora pronta per l’uso offline. Apri l’agenda una volta con internet attivo, dall’indirizzo https.'):'Download in corso, attendi qualche secondo…')+'</div><p style="font-size:13px;color:#8d768b;word-break:break-all">Indirizzo di questa pagina: '+e(location.href)+'</p><div class="bt"><button class="dg" data-a="reset">Ripristina dati di esempio</button></div><p style="font-size:14px;color:#8d768b">Versione '+VER+'</p>'}
 function modal(h){$('md').innerHTML=h;$('ov').hidden=false}
 function close(){$('ov').hidden=true}
 function opts(l,sel){return l.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+e(x.name)+'</option>'}).join('')}
@@ -163,7 +163,7 @@ function exp(){var b=new Blob([JSON.stringify(db)],{type:'application/json'}),u=
 setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000);db.settings.lastBackup=new Date().toISOString();save();render()}
 function shift(n){if(db.settings.mode==='week')n*=7;var d=new Date(day+'T12:00:00');d.setDate(d.getDate()+n);day=fmt(d);render()}
 document.addEventListener('click',function(ev){var t=ev.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-a')))t=t.parentNode;if(!t||t===document)return;var a=t.getAttribute('data-a'),i=t.getAttribute('data-i');
-if(a==='v'){view=i;render()}else if(a==='prev')shift(-1);else if(a==='next')shift(1);else if(a==='today'){day=fmt(new Date());render()}
+if(a==='v'){view=i;if(i==='settings'&&offl!=='pronto')chkOff(0);render()}else if(a==='prev')shift(-1);else if(a==='next')shift(1);else if(a==='today'){day=fmt(new Date());render()}
 else if(a==='slot')fApp(null,+i);else if(a==='newap')fApp(null);else if(a==='ap')fApp(i);
 else if(a==='cl')fCl(i);else if(a==='newcl')fCl(null);else if(a==='sv')fSv(i);else if(a==='newsv')fSv(null);
 else if(a==='save')saveF();else if(a==='cancel')close();else if(a==='del')delF();else if(a==='wa')wa();
@@ -185,9 +185,12 @@ else if(id==='f_c'){$('nc').hidden=t.value!=='new';fillPk(t.value,'')}
 else if(id==='f_s'){var s=byId(db.services,t.value);if(s)$('f_d').value=s.dur}
 else if(id.indexOf('s_')===0){var k=id.slice(2);db.settings[k]=t.value;if(mn(db.settings.close)<=mn(db.settings.open)){alert('La chiusura deve essere dopo l’apertura');db.settings.open='09:00';db.settings.close='19:00'}save();render()}
 else if(id==='imp'&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!valid(d))throw 0;if(confirm('Sostituire i dati attuali con il backup?')){db=norm(d);save();render()}}catch(x){alert('File di backup non valido.')}};r.readAsText(t.files[0]);t.value=''}});
-function chkOff(){if(!('caches' in window)||!('serviceWorker' in navigator)){offl='no';return}
-caches.match('index.html').then(function(r){offl=r?'pronto':'no';if(view==='settings')render()},function(){offl='no'})}
+function setOff(x,m){if(offl===x&&offMsg===m)return;offl=x;offMsg=m;var a=document.activeElement;if(view==='settings'&&$('ov').hidden&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
+function chkOff(n){clearTimeout(offT);var pr=location.protocol,sec=pr==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+if(!('serviceWorker' in navigator)||!('caches' in window)){setOff('no',sec?'Questo browser non supporta l’uso offline.':'L’agenda è aperta da un indirizzo non sicuro ('+pr+'//). Per l’uso offline serve l’indirizzo https, per esempio quello di GitHub Pages, non un file del tablet.');return}
+caches.match('index.html').then(function(r){if(r){setOff('pronto','');return}
+if(n<15){setOff('attesa','');offT=setTimeout(function(){chkOff(n+1)},2000)}else setOff('no','Il tablet non ha ancora scaricato l’agenda. Controlla di essere online, chiudi l’agenda e riaprila dall’indirizzo https.')},function(){setOff('no','Memoria della cache non accessibile su questo browser.')})}
 load();snap();render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(x){}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(){setTimeout(chkOff,1500)},function(){offl='no'});else offl='no';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(){setTimeout(function(){chkOff(0)},1000)},function(er){setOff('no','Registrazione non riuscita ('+(er&&er.name||'errore')+'). Controlla che tutti i file siano stati caricati e che l’indirizzo sia https.')});else chkOff(0);
 </script></body></html>
