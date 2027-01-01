@@ -1,4 +1,4 @@
-var C='agenda-v1.3',F=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+var C='agenda-v1.4',F=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){
  return c.add('index.html').then(function(){return Promise.all(F.slice(1).map(function(u){return c.add(u).catch(function(){})}))});
 }).then(function(){return self.skipWaiting()}))});
